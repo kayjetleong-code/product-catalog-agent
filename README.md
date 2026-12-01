@@ -60,3 +60,54 @@ one looks wrong to you, that is a finding — put it in the write-up.
 
 Python 3.10+. The data layer itself has no third-party dependencies; add
 whatever your agent needs to your own `requirements.txt`.
+
+---
+
+# My solution
+
+## Setup
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env      # not committed
+```
+
+Python 3.10+. The first run downloads the local embedding model
+(`BAAI/bge-small-en-v1.5`, about 130 MB) through fastembed. After that, search
+runs offline on CPU. Only the agent's chat model needs the API key.
+`CATALOG_AGENT_MODEL` overrides the model (default `anthropic:claude-sonnet-5-5`).
+
+## Run
+
+```bash
+python -m app.cli                                   # chat in the terminal
+python -m app.cli --script demo/1_ambiguous_search.txt --out demo/1_ambiguous_search.md
+python -m eval.run_eval                             # hybrid search, top-1 on 20 queries
+python -m eval.run_eval --baseline                  # upstream CatalogService keyword ranking
+python -m eval.run_eval --set w_semantic=0.75 --set w_keyword=0.25   # try a tuning change
+pytest -q                                           # reducer, tools, search (no API key needed)
+```
+
+## Layout
+
+```
+app/services/catalog.py   defensive wrapper over CatalogService (cleans codes/categories, real category filter)
+app/services/search.py    hybrid search: embeddings + keyword/code matching, scoring, auto-select decision
+app/state.py              AgentState and the add_shortlist_items reducer
+app/tools.py              search_products (async), get_product_details, add_to_shortlist, get_shortlist
+app/agent.py              create_agent, system prompt, model-call middleware
+app/cli.py                terminal chat and transcript recorder
+eval/run_eval.py          top-1 accuracy with failing query names
+demo/                     the three demo transcripts (*.md) and their input scripts (*.txt)
+WRITEUP.md                the write-up
+```
+
+`catalog/` and `data/` are unchanged from the starter kit.
+
+## Pinned versions
+
+`langgraph==1.0.3` allows `langgraph-prebuilt>=1.0.2,<1.1.0`, so pip installs
+the newest 1.0.x (1.0.13 at the time of writing). That release imports `ExecutionInfo` from
+`langgraph.runtime`, which does not exist in 1.0.3, and `from langchain.agents
+import create_agent` fails. `requirements.txt` pins `langgraph-prebuilt==1.0.5`.

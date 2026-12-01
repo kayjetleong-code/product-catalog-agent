@@ -1,0 +1,54 @@
+## upstream baseline
+upstream keyword baseline
+top-1: 10/20
+failing queries:
+  - "armoured cable 6mm": expected P-0022, got P-0013 [-]
+  - "TORQMAX": expected P-0043, got P-0042 [-]
+  - "wd40": expected P-0055, got None [-]
+  - "elcb": expected P-0026, got None [-]
+  - "hard hat with vents": expected P-0049, got P-0016 [-]
+  - "rust loosener can": expected P-0055, got P-0061 [-]
+  - "disposable hand protection": expected P-0050, got P-0029 [-]
+  - "fluorescent worker jacket": expected P-0052, got None [-]
+  - "spike arrestor for switchboard": expected P-0029, got P-0002 [-]
+  - "dynabolt": expected P-0007, got None [-]
+
+## TF-IDF semantic (earlier version of the semantic side)
+ScoringConfig(semantic_backend='tfidf', sem_low=0.5, sem_high=0.9, w_semantic=0.6, w_keyword=0.4, exact_code_bonus=1.0, exact_name_bonus=0.5, both_bonus=0.15, semantic_floor=0.12, min_score=0.15, auto_select_score=0.6, auto_select_margin=0.15)
+top-1: 14/20
+auto-selected: 7, of which wrong: 0
+failing queries:
+  - "elcb": expected P-0026, got None [no_results]
+  - "rust loosener can": expected P-0055, got None [no_results]
+  - "disposable hand protection": expected P-0050, got P-0029 [needs_clarification]
+  - "fluorescent worker jacket": expected P-0052, got None [no_results]
+  - "spike arrestor for switchboard": expected P-0029, got None [no_results]
+  - "dynabolt": expected P-0007, got P-0009 [needs_clarification]
+
+## BEFORE tuning (submitted config)
+ScoringConfig(semantic_backend='embedding', sem_low=0.5, sem_high=0.9, w_semantic=0.6, w_keyword=0.4, exact_code_bonus=1.0, exact_name_bonus=0.5, both_bonus=0.15, semantic_floor=0.12, min_score=0.15, auto_select_score=0.6, auto_select_margin=0.15)
+top-1: 17/20
+auto-selected: 9, of which wrong: 0
+failing queries:
+  - "rust loosener can": expected P-0055, got P-0037 [needs_clarification]
+  - "disposable hand protection": expected P-0050, got P-0039 [needs_clarification]
+  - "dynabolt": expected P-0007, got P-0009 [needs_clarification]
+
+## AFTER tuning: w_semantic 0.6->0.75, w_keyword 0.4->0.25
+ScoringConfig(semantic_backend='embedding', sem_low=0.5, sem_high=0.9, w_semantic=0.75, w_keyword=0.25, exact_code_bonus=1.0, exact_name_bonus=0.5, both_bonus=0.15, semantic_floor=0.12, min_score=0.15, auto_select_score=0.6, auto_select_margin=0.15)
+top-1: 16/20
+auto-selected: 9, of which wrong: 0
+failing queries:
+  - "TORQMAX": expected P-0043, got P-0042 [needs_clarification]
+  - "rust loosener can": expected P-0055, got P-0037 [needs_clarification]
+  - "disposable hand protection": expected P-0050, got P-0039 [needs_clarification]
+  - "dynabolt": expected P-0007, got P-0009 [needs_clarification]
+
+## Alternative tuning: auto_select_margin 0.15->0.08
+ScoringConfig(semantic_backend='embedding', sem_low=0.5, sem_high=0.9, w_semantic=0.6, w_keyword=0.4, exact_code_bonus=1.0, exact_name_bonus=0.5, both_bonus=0.15, semantic_floor=0.12, min_score=0.15, auto_select_score=0.6, auto_select_margin=0.08)
+top-1: 17/20
+auto-selected: 12, of which wrong: 0
+failing queries:
+  - "rust loosener can": expected P-0055, got P-0037 [needs_clarification]
+  - "disposable hand protection": expected P-0050, got P-0039 [needs_clarification]
+  - "dynabolt": expected P-0007, got P-0009 [needs_clarification]
